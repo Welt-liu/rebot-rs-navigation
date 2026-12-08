@@ -6,11 +6,18 @@
 <title>reBot 文档导航</title>
 <script>
   const themePreferenceKey = 'rebot-navigation-theme';
-  try {
-    if (localStorage.getItem(themePreferenceKey) === 'dark') {
-      document.documentElement.dataset.theme = 'dark';
-    }
-  } catch {}
+  const embeddedColorScheme = new URLSearchParams(location.search).get('theme') === 'auto'
+    ? matchMedia('(prefers-color-scheme: dark)')
+    : null;
+  if (embeddedColorScheme) {
+    document.documentElement.dataset.theme = embeddedColorScheme.matches ? 'dark' : 'light';
+  } else {
+    try {
+      if (localStorage.getItem(themePreferenceKey) === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  }
 </script>
 <style>
   :root {
@@ -2435,9 +2442,15 @@ function mountNavigation(entries, signal, lang) {
   themeButton.addEventListener('click', () => {
     const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = nextTheme;
-    try {
-      localStorage.setItem(themePreferenceKey, nextTheme);
-    } catch {}
+    if (!embeddedColorScheme) {
+      try {
+        localStorage.setItem(themePreferenceKey, nextTheme);
+      } catch {}
+    }
+    updateThemeButton();
+  });
+  embeddedColorScheme?.addEventListener('change', event => {
+    root.dataset.theme = event.matches ? 'dark' : 'light';
     updateThemeButton();
   });
 
