@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>reBot 文档导航</title>
+<script>
+  const themePreferenceKey = 'rebot-navigation-theme';
+  try {
+    if (localStorage.getItem(themePreferenceKey) === 'dark') {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  } catch {}
+</script>
 <style>
   :root {
     color-scheme: light;
@@ -238,6 +246,122 @@
     .map-buttons { flex-wrap:wrap; max-width:calc(100vw - 16px) }
     .map-arrows button { width:32px }
     .tool-button,.motion-button,.views button { padding-inline:5px; font-size:.73rem }
+  }
+
+  .theme-button {
+    display:grid; place-items:center; align-self:center; flex:none;
+    width:41px; min-height:40px; padding:0; border:1px solid var(--line);
+    border-radius:7px; background:var(--surface); color:var(--accent-strong);
+    font-size:1.37rem; font-family:system-ui,sans-serif; line-height:1;
+  }
+  .theme-button:hover { background:var(--soft) }
+  .theme-button .sun-icon,
+  :root[data-theme="dark"] .theme-button .moon-icon { display:none }
+  :root[data-theme="dark"] .theme-button .sun-icon { display:inline }
+
+  :root[data-theme="dark"] {
+    color-scheme:dark;
+    --paper:#101815;
+    --surface:#1a2721;
+    --ink:#e8f2ec;
+    --secondary:#adc3b6;
+    --line:#364d41;
+    --accent:#64cca3;
+    --accent-strong:#a1e4c8;
+    --focus:#83c8ff;
+    --guide:#ad9bd9;
+    --soft:#264437;
+    --floating-panel:#192720f5;
+    --floating-shadow:#030a0766;
+  }
+  [data-theme="dark"] .workspace { background:var(--paper) }
+  [data-theme="dark"] .canvas {
+    background:radial-gradient(circle,#233a30 1px,transparent 1px) 3px 3px/20px 20px,var(--paper);
+  }
+  [data-theme="dark"] .canvas svg {
+    --lane-stroke:#2f483b;
+    --arrow-emphasis:#58d8a4;
+    --frontend-stroke:#538977;
+    --backend-stroke:#587b90;
+    --cloud-stroke:#94804b;
+    --security-stroke:#78834c;
+    --external-stroke:#8c75a8;
+    --mask:var(--paper);
+  }
+  [data-theme="dark"] .canvas svg[data-node-ui] .c-lane { fill:#15221d; stroke:var(--lane-stroke) }
+  [data-theme="dark"] .canvas .lane-title { fill:#a3bcb0 }
+  [data-theme="dark"] .canvas .c-mask { fill:var(--mask) }
+  [data-theme="dark"] .canvas .c-frontend { fill:#1d3b32; stroke:var(--frontend-stroke) }
+  [data-theme="dark"] .canvas .c-cloud { fill:#372d1b; stroke:var(--cloud-stroke) }
+  [data-theme="dark"] .canvas .c-backend { fill:#22333e; stroke:var(--backend-stroke) }
+  [data-theme="dark"] .canvas .c-security { fill:#30371f; stroke:var(--security-stroke) }
+  [data-theme="dark"] .canvas .c-external { fill:#32283e; stroke:var(--external-stroke) }
+  [data-theme="dark"] .canvas .t-primary { fill:var(--ink) }
+  [data-theme="dark"] .canvas .t-muted { fill:#bbcdc3 }
+  [data-theme="dark"] .canvas .m-default { fill:var(--secondary) }
+  [data-theme="dark"] .canvas :is(.m-dashed,.t-edge-dashed) { fill:#cfbdec }
+  [data-theme="dark"] .canvas .edge-tag rect { fill:#1a2922; stroke:#3c574a }
+  [data-theme="dark"] .canvas .node-open-mark { stroke:#a1bdb0 }
+  [data-theme="dark"] .canvas svg[data-node-ui] [data-pointing] [data-node-id] > rect:not(.c-mask) {
+    stroke:var(--accent);
+  }
+  [data-theme="dark"] .canvas svg[data-node-ui] :is([data-current],a:focus-visible) [data-node-id] > rect:not(.c-mask) {
+    fill:#285442; stroke:var(--accent-strong);
+  }
+  [data-theme="dark"] .node-flow { stroke:#66ebb3; filter:drop-shadow(0 0 2px #66ebb380) }
+  [data-theme="dark"] .node-flow-optional { stroke:#c1a3ff; filter:drop-shadow(0 0 2px #c1a3ff80) }
+
+  [data-theme="dark"] :is(.model-selector,.language-selector,.map-buttons,.link-dock) {
+    border-color:var(--line); background:var(--floating-panel);
+    box-shadow:0 7px 24px var(--floating-shadow);
+  }
+  [data-theme="dark"] .model-button[aria-pressed="true"] {
+    border-color:var(--accent); box-shadow:0 0 0 2px #326952;
+  }
+  [data-theme="dark"] .language-selector button { color:var(--secondary) }
+  [data-theme="dark"] :is(.language-selector button:hover,.map-arrows button:hover,.tool-button:hover,.motion-button:hover) {
+    background:var(--soft);
+  }
+  [data-theme="dark"] :is(.language-selector button,.motion-button)[aria-pressed="true"] {
+    border-color:#4a7763; color:var(--accent-strong); background:var(--soft);
+  }
+  [data-theme="dark"] .views { background:#101b16 }
+  [data-theme="dark"] .views button[aria-pressed="true"] { background:var(--soft) }
+  [data-theme="dark"] :is(.map-arrows button,.tool-button,.motion-button) { background:#203128 }
+  [data-theme="dark"] .theme-button { background:var(--soft); border-color:#4a7763 }
+  [data-theme="dark"] .theme-button:hover { background:#315544 }
+
+  [data-theme="dark"] .catalog a { background:var(--surface) }
+  [data-theme="dark"] .catalog a:is(:hover,[data-current]) { background:var(--soft); border-color:#517e6a }
+  [data-theme="dark"] .preview {
+    border-color:var(--line); box-shadow:0 17px 55px #030a0780;
+    scrollbar-color:#5c7f6d var(--paper);
+  }
+  [data-theme="dark"] .preview-head { background:#1e2e26; border-color:var(--line) }
+  [data-theme="dark"] .preview-web { color:#102e23 }
+  [data-theme="dark"] .media-frame { background:#14201a; border-color:var(--line) }
+  [data-theme="dark"] .media-open { background:var(--surface); box-shadow:0 1px 5px var(--floating-shadow) }
+
+  [data-theme="dark"] .link-dock { scrollbar-color:#557a66 #16241d }
+  [data-theme="dark"] .dock-group { border-color:var(--line) }
+  [data-theme="dark"] .dock-group h2 { color:var(--secondary) }
+  [data-theme="dark"] .dock-link {
+    background:#22342b; border-color:#304b3e; color:#d2e8db;
+  }
+  [data-theme="dark"] .dock-link span:last-child { color:inherit }
+  [data-theme="dark"] .dock-link:hover { background:#2d483a; border-color:#638d78 }
+  [data-theme="dark"] .dock-tmall { background:#392821; border-color:#654436; color:#ffc4aa }
+  [data-theme="dark"] .dock-jd { background:#3a2429; border-color:#614048; color:#f8bac3 }
+  [data-theme="dark"] .dock-seeed { background:#243821; border-color:#3f573a; color:#c1e2ae }
+  [data-theme="dark"] :is(.dock-tmall,.dock-jd,.dock-seeed):hover { border-color:currentColor }
+
+  @media (max-width:620px) {
+    .theme-button { width:36px; min-height:36px; font-size:1.22rem }
+    .map-buttons { flex-wrap:wrap }
+  }
+  @media (min-width:371px) and (max-width:420px) {
+    .map-buttons { gap:3px }
+    .tool-button,.motion-button,.views button { padding-inline:5px }
   }
 
 svg[data-preset="editorial"] .c-grid {
@@ -591,6 +715,10 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
     </div>
     <button class="motion-button" id="btn-motion" type="button" aria-pressed="false" aria-controls="graph"><span id="motion-label">静态</span></button>
     <button class="tool-button" id="btn-fit" type="button" aria-controls="graph">全图</button>
+    <button class="theme-button" id="btn-theme" type="button" aria-pressed="false" aria-label="深色主题" title="切换到深色主题">
+      <span class="moon-icon" aria-hidden="true">☾</span>
+      <span class="sun-icon" aria-hidden="true">☀︎</span>
+    </button>
   </div>
 </header>
 <main class="workspace" aria-label="reBot 文档导航">
@@ -2259,6 +2387,8 @@ function mountNavigation(entries, signal, lang) {
   const dock = document.querySelector('#link-dock');
   const dockGroups = dock.querySelector('.dock-groups');
   const preview = document.querySelector('#preview');
+  const root = document.documentElement;
+  const themeButton = document.querySelector('#btn-theme');
   const modelButtons = [...document.querySelectorAll('button[data-model]')];
   const languageButtons = [...document.querySelectorAll('button[data-lang]')];
   const translated = [
@@ -2292,6 +2422,25 @@ function mountNavigation(entries, signal, lang) {
   let lifetime;
   let navigation;
 
+  function updateThemeButton() {
+    const dark = root.dataset.theme === 'dark';
+    const english = root.lang === 'en';
+    const label = english ? 'Dark theme' : '深色主题';
+    const title = english ? (dark ? 'Switch to light theme' : 'Switch to dark theme')
+      : (dark ? '切换到浅色主题' : '切换到深色主题');
+    themeButton.setAttribute('aria-pressed', String(dark));
+    themeButton.setAttribute('aria-label', label);
+    themeButton.title = title;
+  }
+  themeButton.addEventListener('click', () => {
+    const nextTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = nextTheme;
+    try {
+      localStorage.setItem(themePreferenceKey, nextTheme);
+    } catch {}
+    updateThemeButton();
+  });
+
   function select(model, lang) {
     if (selectedModel === model && selectedLang === lang) return;
     const sameModel = model === selectedModel;
@@ -2311,7 +2460,8 @@ function mountNavigation(entries, signal, lang) {
     dockGroups.classList.toggle('is-compact', model === 't701');
     catalog.scrollTop = 0;
     dock.scrollLeft = 0;
-    document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
+    root.lang = lang === 'en' ? 'en' : 'zh-CN';
+    updateThemeButton();
     document.title = data.labels[model] + (lang === 'en' ? ' Documentation Navigator' : ' 文档导航');
     for (const item of translated) {
       if (item.attribute === 'text') item.element.textContent = item[lang];
