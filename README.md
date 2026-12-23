@@ -1,5 +1,7 @@
 # rebot-rs-navigation
-Interactive documentation map for the reBot Arm B601-RS
+Interactive documentation map for the reBot B601-RS, B601-DM, T701 HT and SO-101.
+
+[SO-101 简体中文](https://welt-liu.github.io/rebot-rs-navigation/#so101) · [SO-101 English](https://welt-liu.github.io/rebot-rs-navigation/?lang=en#so101)
 
 ## Open-source attribution
 
