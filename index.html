@@ -734,6 +734,209 @@ html[data-ambient-motion="running"][data-motion="live"]:not([data-motion-owner])
 }
 
 
+/* Interaction polish, based on Transitions DS (Jakub Antalik / Transitions.dev).
+   Keep the original dimensions of the toolbar, canvas and resource dock. */
+:root {
+  --motion-ease:cubic-bezier(.22,1,.36,1);
+  --motion-hover-in:120ms;
+  --motion-hover-out:200ms;
+  --motion-press:80ms;
+  --motion-release:150ms;
+  --motion-slide:250ms;
+  --motion-swap:150ms;
+  --motion-press-scale:.97;
+  --motion-press-scale-icon:.95;
+}
+
+/* Name the existing thumbnails without adding height to the toolbar. */
+.model-button::after {
+  content:attr(data-caption); position:absolute; inset:auto 0 0; pointer-events:none;
+  padding:10px 0 3px; background:linear-gradient(transparent,rgba(3,14,10,.82) 70%);
+  font:650 11px/1.15 system-ui,sans-serif; letter-spacing:.015em;
+  text-shadow:0 1px 2px #000; text-align:center; white-space:nowrap; color:white;
+}
+@media(max-width:620px), (max-height:520px) and (orientation:landscape) {
+  .model-button::after {font-size:clamp(8px,2.55vw,10px);letter-spacing:-.025em;padding:6px 0 2px}
+}
+@media(max-width:710px) and (max-height:520px) and (orientation:landscape) {
+  .model-button::after {font-size:8px}
+}
+
+/* The indicator is positioned under the existing controls. */
+:is(.model-selector,.language-selector,.views) {position:relative;isolation:isolate}
+.choice-marker {
+  position:absolute; top:0; left:0; z-index:0; pointer-events:none;
+  border-radius:7px; background:var(--surface); box-shadow:0 1px 3px #1935271f;
+  transition:transform var(--motion-slide) var(--motion-ease),width var(--motion-slide) var(--motion-ease);
+  will-change:transform,width;
+}
+.language-selector .choice-marker {background:var(--soft);border:1px solid color-mix(in srgb,var(--accent) 34%,transparent)}
+.model-selector .choice-marker {
+  background:transparent;border-radius:8px;z-index:2;
+  box-shadow:0 0 0 2px var(--accent),0 0 0 4px color-mix(in srgb,var(--accent) 17%,transparent);
+}
+:is(.language-selector,.views) button {position:relative;z-index:1}
+:root .model-selector.has-marker .model-button[aria-pressed=true] {border-color:transparent;box-shadow:none}
+:root .has-marker:is(.language-selector,.views) button[aria-pressed=true] {
+  background:transparent;border-color:transparent;box-shadow:none;color:var(--accent-strong);
+}
+
+/* All navigation remains available while a control settles. */
+.map-tools button:enabled, .preview-actions :is(button,a), .dock-link, .catalog a {
+  transition:scale var(--motion-release) var(--motion-ease),background-color var(--motion-hover-out) ease,
+    color var(--motion-hover-out) ease,border-color var(--motion-hover-out) ease;
+}
+.map-tools button:enabled:active,.preview-actions :is(button,a):active {
+  scale:var(--motion-press-scale);transition-duration:var(--motion-press),var(--motion-hover-in),var(--motion-hover-in),var(--motion-hover-in);
+}
+.map-tools :is(.map-arrows button,.theme-button):enabled:active,.preview-actions button:active {scale:var(--motion-press-scale-icon)}
+.dock-link span:last-child {transition:translate var(--motion-hover-out) var(--motion-ease)}
+.model-button img {transition:filter var(--motion-hover-out) ease}
+@media(hover:hover) and (pointer:fine) {
+  .map-tools button:enabled:not(:active):hover,.catalog a:hover,.dock-link:hover,.model-button:hover img {
+    transition-duration:var(--motion-hover-in);
+  }
+  .dock-link:hover span:last-child {translate:1px -1px;transition-duration:var(--motion-hover-in)}
+  .views button[aria-pressed=false]:hover {color:var(--accent-strong)}
+}
+
+/* Keep the original camera, links and flow effects in charge of the map. */
+.canvas svg[data-node-ui] [data-node-id] > rect:not(.c-mask),
+.canvas svg[data-node-ui] path[data-edge-from] {
+  transition:stroke-width var(--motion-hover-out) ease,stroke var(--motion-hover-out) ease;
+}
+.canvas svg[data-node-ui] [data-pointing] [data-node-id] > rect:not(.c-mask),
+.canvas svg[data-node-ui] path[data-edge-highlight] {transition-duration:var(--motion-hover-in)}
+.canvas svg[data-node-ui] a:focus-visible [data-node-id] > rect {transition:none}
+.canvas svg[data-node-ui] [data-neighbor] [data-node-id] > rect:not(.c-mask) {stroke-width:2px}
+.canvas svg[data-node-ui] [data-current] [data-node-id] > rect:not(.c-mask) {stroke-width:2.6px}
+@media(prefers-reduced-motion:no-preference) {
+  .preview:not([hidden]),.catalog:not([hidden]) {animation:rebotReveal var(--motion-swap) var(--motion-ease)}
+  @keyframes rebotReveal {from {opacity:.35} to {opacity:1}}
+}
+:root[data-theme-switching] * {transition:none!important}
+@media(prefers-reduced-motion:reduce) {
+  .map-tools *, .preview-actions *, .link-dock *, .catalog *, .canvas svg * {transition:none!important}
+  :root {--motion-press-scale:1;--motion-press-scale-icon:1}
+  .dock-link:hover span:last-child {translate:none}
+}
+/* Blueprint treatment. The camera and the map geometry are unchanged. */
+:root[data-theme=light] {
+ --paper:#eef3fa; --surface:#fff; --ink:#132342; --secondary:#526581; --line:#d5dfea;
+ --accent:#2b60dc; --accent-strong:#174bbd; --focus:#184ccd; --soft:#e8efff; --guide:#8368c1;
+ --dot:#c2cfe4; --lane:#f9fbff; --lane-rule:#c2d0e7; --frame:rgba(255,255,255,.96);
+ --wire:#4676dc; --shadow:0 5px 18px #304d7910,0 2px 4px #304d7908;
+ --card-shadow:rgba(24,58,118,.075); --neutral:#f5f8fc; --tile:#fff;
+ --green:#087465; --amber:#ab5907; --violet:#7852ad; --blue:#285ac9; --slate:#455980;
+ --grid-ink:#dce5f3; --fast:#255dd8; --selected:#e5eeff; --label:#37537d;
+}
+:root[data-theme=dark] {
+ --paper:#0b1220; --surface:#152135; --ink:#eff5ff; --secondary:#b0c1d9; --line:#30415c;
+ --accent:#83acff; --accent-strong:#b0cbff; --focus:#96baff; --soft:#20385d; --guide:#b89bea;
+ --dot:#283956; --lane:#101b2d; --lane-rule:#304767; --frame:rgba(20,32,51,.97);
+ --wire:#75a2ff; --shadow:0 6px 22px #0003,0 1px 4px #0002; --card-shadow:rgba(0,0,0,.23);
+ --neutral:#1b2a41; --tile:#192942; --green:#5de0c6; --amber:#ffc46c; --violet:#c7adff;
+ --blue:#8cb7ff; --slate:#b9c9e5; --grid-ink:#1e2d45; --fast:#245acd; --selected:#1e355c; --label:#b0c9f7;
+}
+:root .workspace {background:var(--paper)}
+:root .canvas {
+ background:
+  radial-gradient(circle at 1px 1px,var(--dot) 1px,transparent 1.1px) 0 0/20px 20px,
+  linear-gradient(90deg,color-mix(in srgb,var(--grid-ink) 65%,transparent) 1px,transparent 1px) 0 0/100px 100px,
+  linear-gradient(color-mix(in srgb,var(--grid-ink) 65%,transparent) 1px,transparent 1px) 0 0/100px 100px,
+  var(--paper);
+}
+:root .canvas svg[data-node-ui] {--arrow-emphasis:var(--wire);--lane-stroke:var(--lane-rule)}
+:root .canvas svg[data-node-ui] .c-lane {
+ fill:var(--lane);fill-opacity:.88;stroke:var(--lane-rule);stroke-dasharray:none;rx:15px;
+}
+:root .canvas .lane-title {fill:var(--ink);font-size:14px;font-weight:700}
+:root .canvas .index-bg {fill:var(--soft);stroke:color-mix(in srgb,var(--accent) 22%,var(--soft))}
+:root .canvas .index-no {font:600 12px ui-monospace,monospace;fill:var(--accent-strong)}
+:root .canvas .registration {stroke:var(--lane-rule);stroke-width:1.3;fill:none}
+:root .canvas .a-emphasis {stroke:var(--wire)}
+:root .canvas .m-emphasis {fill:var(--wire)}
+:root .canvas .a-dashed {stroke:var(--guide);stroke-dasharray:5 5}
+:root .canvas .m-dashed {fill:var(--guide)}
+:root .canvas .edge-tag rect {fill:var(--lane);stroke:var(--line);rx:4px}
+:root .canvas .t-edge-emphasis {fill:var(--accent-strong)}
+:root .canvas .t-edge-dashed {fill:var(--violet)}
+:root .canvas .node-flow {stroke:var(--accent);filter:drop-shadow(0 0 3px var(--accent))}
+:root .canvas .node-flow-optional {stroke:var(--guide);filter:drop-shadow(0 0 3px var(--guide))}
+:root .canvas [data-node-kind=frontend] {--tone:var(--green)}
+:root .canvas [data-node-kind=cloud] {--tone:var(--amber)}
+:root .canvas [data-node-kind=security] {--tone:var(--slate)}
+:root .canvas [data-node-kind=backend] {--tone:var(--blue)}
+:root .canvas [data-node-kind=external] {--tone:var(--violet)}
+:root .canvas svg[data-node-ui] [data-node-id] > rect[data-animate] {
+ fill:var(--tile);stroke:color-mix(in srgb,var(--tone) 21%,var(--line));rx:10px;
+ filter:drop-shadow(0px 2px 2px var(--card-shadow));
+}
+:root .canvas svg[data-node-ui] [data-node-id=choose] > rect[data-animate] {
+ fill:var(--soft);stroke-dasharray:4 3;
+}
+:root .canvas [data-node-id] .t-primary {fill:var(--ink);font-weight:720;font-size:14px}
+:root .canvas [data-node-id] .t-muted {fill:var(--secondary);font-size:11px}
+:root .canvas .node-open-mark {stroke:var(--secondary);opacity:.85}
+:root .canvas .node-glyph rect {fill:color-mix(in srgb,var(--tone) 11%,var(--tile))}
+:root .canvas .node-glyph path {stroke:var(--tone)}
+:root .canvas svg[data-node-ui] [data-neighbor] [data-node-id] > rect[data-animate] {
+ stroke:var(--tone);stroke-width:1.6px
+}
+:root .canvas svg[data-node-ui] :is([data-pointing],[data-current],a:focus-visible) [data-node-id] > rect[data-animate] {
+ fill:var(--selected);stroke:var(--accent);stroke-width:2px;filter:drop-shadow(0 2px 5px var(--card-shadow));
+}
+:root .canvas svg[data-node-ui] [data-node-id=quick][data-node-kind] > rect[data-animate] {
+ fill:var(--fast);stroke:var(--fast);filter:drop-shadow(0 3px 5px #1c4db333)
+}
+:root .canvas svg[data-node-ui] :is([data-pointing],[data-current],a:focus-visible) [data-node-id=quick][data-node-kind] > rect[data-animate] {
+ fill:#174bc0;stroke:#87b0ff;stroke-width:2.6px
+}
+:root .canvas [data-node-id=quick] .t-primary {fill:#fff}
+:root .canvas [data-node-id=quick] .t-muted {fill:#e7efff}
+:root .canvas [data-node-id=quick] .node-glyph rect {fill:#ffffff2b}
+:root .canvas [data-node-id=quick] :is(.node-glyph path,.node-open-mark) {stroke:#fff}
+:root :is(.model-selector,.language-selector,.map-buttons,.link-dock) {
+ background:var(--frame);border-color:var(--line);box-shadow:var(--shadow);border-radius:13px
+}
+:root .model-selector .model-button {border-radius:8px}
+:root .model-selector .model-button::after {
+ background:linear-gradient(transparent,#0c1726d9 78%);font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+:root .model-selector .choice-marker {box-shadow:0 0 0 2px var(--accent),0 0 0 4px var(--soft)}
+:root .language-selector button {color:var(--secondary)}
+:root .language-selector .choice-marker {background:var(--soft);border:none;box-shadow:none}
+:root .views {background:var(--neutral)}
+:root .views .choice-marker {background:var(--fast);box-shadow:0 2px 4px #1547b525}
+:root .has-marker.views button[aria-pressed=true] {color:white}
+:root .map-buttons :is(.map-arrows button,.tool-button,.motion-button,.theme-button) {
+ background:var(--surface);border-color:var(--line);color:var(--ink)
+}
+:root .map-buttons .map-arrows button {background:var(--neutral);color:var(--accent-strong)}
+:root .map-buttons .motion-button[aria-pressed=true] {background:var(--soft);color:var(--accent-strong);border-color:var(--accent)}
+:root .link-dock {scrollbar-color:var(--dot) transparent}
+:root .dock-group {border-color:var(--line)}
+:root .dock-group h2 {
+ display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;letter-spacing:.015em
+}
+:root .dock-group h2 svg {color:var(--accent);flex:none}
+:root .dock-link {border-color:var(--line);background:var(--neutral);color:var(--ink);font-weight:600}
+:root .dock-link span:last-child {color:var(--secondary);font-size:13px}
+:root .dock-seeed {color:var(--accent-strong);border-color:color-mix(in srgb,var(--line) 70%,var(--accent));background:var(--soft)}
+:root .dock-help {font-size:.69rem;color:var(--secondary);margin-bottom:5px}
+:root .catalog a {border-color:var(--line);background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+:root .catalog h3 {color:var(--accent-strong)}
+:root .preview {border-color:var(--line);background:var(--surface)}
+:root .preview-head {border-color:var(--line);background:var(--neutral)}
+:root .preview-web {background:var(--fast);color:white}
+:root .media-frame {border-color:var(--line);background:var(--neutral)}
+:root .media-open {color:var(--accent-strong);background:var(--surface);box-shadow:var(--shadow)}
+@media(hover:hover) and (pointer:fine) {
+ :root .map-tools :is(.language-selector button,.map-arrows button,.motion-button,.theme-button,.tool-button):enabled:hover,
+ :root .dock-link:hover,:root .catalog a:hover {color:var(--accent-strong);background:var(--soft);border-color:var(--accent)}
+ :root .preview-web:hover {background:#174bc0}
+}
+.dock-groups.is-compact .dock-link:only-child {grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -2619,11 +2822,18 @@ function mountNavigation(entries, signal, lang) {
     preview.classList.toggle('is-empty', !pictures.length && !labels.length);
   }
   function setState() {
+    const neighbors = new Set();
+    for (const edge of edges) {
+      const {edgeFrom,edgeTo} = edge.dataset;
+      if (edgeFrom === hovered || edgeFrom === active) neighbors.add(edgeTo);
+      if (edgeTo === hovered || edgeTo === active) neighbors.add(edgeFrom);
+    }
     triggers.forEach(trigger => {
       const selected = trigger.dataset.previewTrigger === active;
       const pointing = trigger.dataset.previewTrigger === hovered;
       trigger.toggleAttribute('data-current', selected);
       trigger.toggleAttribute('data-pointing', pointing);
+      trigger.toggleAttribute('data-neighbor', !selected && !pointing && neighbors.has(trigger.dataset.previewTrigger));
       trigger.setAttribute('aria-expanded', String(selected));
     });
     edges.forEach(edge => {
@@ -3193,5 +3403,153 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -->
+<script>
+/* The existing aria-pressed state controls both the appearance and position.
+   First paint and layout changes are immediate, including language changes. */
+(() => {
+  for (const button of document.querySelectorAll('.model-button')) {
+    button.dataset.caption = button.getAttribute('aria-label').replace(/^reBot /, '');
+  }
+  for (const bar of document.querySelectorAll('.model-selector,.language-selector,.views')) {
+    const marker = document.createElement('span');
+    marker.className = 'choice-marker';
+    marker.setAttribute('aria-hidden','true');
+    bar.prepend(marker);
+    const move = animate => {
+      const choice = bar.querySelector('button[aria-pressed="true"]');
+      if (!choice) return;
+      if (!animate) marker.style.transition = 'none';
+      marker.style.transform = 'translate(' + choice.offsetLeft + 'px,' + choice.offsetTop + 'px)';
+      marker.style.width = choice.offsetWidth + 'px';
+      marker.style.height = choice.offsetHeight + 'px';
+      if (!animate) {
+        void marker.offsetWidth;
+        marker.style.transition = '';
+      }
+    };
+    move(false);
+    bar.classList.add('has-marker');
+    new MutationObserver(() => move(true)).observe(bar, {
+      subtree:true, attributes:true, attributeFilter:['aria-pressed']
+    });
+    if (window.ResizeObserver) {
+      const observer = new ResizeObserver(() => move(false));
+      observer.observe(bar);
+      bar.querySelectorAll('button').forEach(button => observer.observe(button));
+    } else window.addEventListener('resize', () => move(false));
+  }
+  const root = document.documentElement;
+  new MutationObserver(() => {
+    root.setAttribute('data-theme-switching','');
+    void root.offsetWidth;
+    root.removeAttribute('data-theme-switching');
+  }).observe(root, {attributes:true,attributeFilter:['data-theme']});
+  document.addEventListener('touchstart', () => {}, {passive:true});
+})();
+</script>
+<script>
+/* Presentational SVG only. Keep authored node bounds, metadata and edges. */
+(() => {
+  const glyphs = {
+    home:'M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10',
+    book:'M12 6C9 4 6 4 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+    branch:'M4 5h4v4H4zM16 3h4v4h-4zM16 17h4v4h-4zM8 7h4v12h4M12 7V5h4',
+    monitor:'M2 4h20v13H2zM12 17v4M7 21h10M9 8l6 3-6 3z',
+    box:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M7 5l9 5',
+    chip:'M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3m-6 14v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3',
+    camera:'M2 7h5l2-3h6l2 3h5v13H2zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+    code:'m7 7-5 5 5 5M17 7l5 5-5 5m-3-13-4 16',
+    hand:'M6 10V4H3v8l5 5h8l5-5V4h-3v6l-4 4h-4zM9 17v4h6v-4',
+    network:'M9 3h6v5H9zM3 16h6v5H3zM15 16h6v5h-6zM12 8v4m-6 4v-4h12v4',
+    headset:'M6 6h12q3 0 4 9c0 4-5 5-7 2l-1-2h-4l-1 2c-2 3-7 2-7-2Q3 6 6 6zm0 6h2m8 0h2',
+    bag:'M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4',
+    axes:'M12 3v11l9 6M12 14l-9 6M9 6l3-3 3 3M4 16l-1 4 4 1m10 0 4-1-1-4',
+    sliders:'M3 7h3m4 0h11M3 17h10m4 0h4M10 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0m7 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0'
+  };
+  const types = {robotics:'home',quick:'book',choose:'branch',browser:'monitor',web:'sliders',isaac:'box',
+    sensecraft:'sliders',lerobot:'code',bimanual:'hand',motor:'chip',pinocchio:'axes',ros:'network',camera:'camera',
+    agent:'chip',python:'code',grasp:'hand',holoscan:'sliders',mit:'chip',vr:'headset',servo:'sliders',leisaac:'box',
+    rl:'network',data:'box',groot:'chip',sense:'sliders',dual:'hand',wireless:'network',phospho:'monitor',hand:'hand',deepmind:'chip'};
+  function svg(parent,tag,attrs) {
+    const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    for(const [key,value] of Object.entries(attrs)) e.setAttribute(key,value);
+    parent.append(e);
+    return e;
+  }
+  function icon(parent,name,transform) {
+    svg(parent,'path',{d:glyphs[name],stroke:'currentColor','stroke-width':1.8,'stroke-linejoin':'round','stroke-linecap':'round',fill:'none',transform});
+  }
+  const canvas=document.getElementById('graph');
+  const dock=document.querySelector('.dock-groups');
+  function decorate(){
+    for(const section of canvas.querySelectorAll('[data-map-section]')){
+      const label=section.querySelector('.lane-title');
+      const parts=label.textContent.split(' / ');
+      if(parts.length<2)continue;
+      const {x,y,width}=section.querySelector('.c-lane').getBBox();
+      const group=svg(section,'g',{'aria-hidden':true,'pointer-events':'none'});
+      svg(group,'rect',{x:x+16,y:y+11,width:31,height:22,rx:6,class:'index-bg'});
+      svg(group,'text',{x:x+31.5,y:y+26,class:'index-no','text-anchor':'middle'}).textContent=parts.shift();
+      label.textContent=parts.join(' / ');
+      label.setAttribute('x',x+57);
+      label.setAttribute('y',y+27);
+      svg(group,'path',{d:'M'+(x+width-29)+' '+(y+22)+'h12m-6-6v12',class:'registration'});
+    }
+    for(const node of canvas.querySelectorAll('[data-node-id]')){
+      const rect=node.querySelector('rect[data-animate=node]');
+      if(!rect)continue;
+      const {x,y,width,height}=rect.getBBox();
+      const g=svg(node,'g',{class:'node-glyph','aria-hidden':true,'pointer-events':'none',transform:'translate('+(x+10)+' '+(y+8)+')'});
+      svg(g,'rect',{width:24,height:24,rx:7});
+      icon(g,types[node.dataset.nodeId]||'book','translate(4 4) scale(.667)');
+      for(const [selector,left,base,max] of [['.t-primary',41,25,width-49],['.t-muted',12,height-11,width-34]]){
+        const text=node.querySelector(selector);
+        if(!text)continue;
+        text.setAttribute('text-anchor','start');
+        text.setAttribute('x',x+left);
+        text.setAttribute('y',y+base);
+        text.dataset.available=max;
+      }
+    }
+    // Keep the original link labels centered in narrow horizontal gaps.
+    const boxes=[...canvas.querySelectorAll('rect[data-animate=node]')].map(el=>el.getBBox());
+    for(const tag of canvas.querySelectorAll('.edge-tag')){
+      const text=tag.querySelector('text'),shape=tag.querySelector('rect');
+      const {x,y,width,height}=shape.getBBox(),cx=x+width/2;
+      const row=boxes.filter(b=>b.y<y+height && y<b.y+b.height);
+      const gap=Math.min(...row.map(b=>Math.max(b.x-cx,cx-b.x-b.width)));
+      const room=Math.floor(2*gap-4);
+      if(room>=32 && room<width){
+        shape.setAttribute('width',room);
+        shape.setAttribute('x',cx-room/2);
+        text.dataset.available=room-4;
+      }
+    }
+    for(const [index,h] of [...dock.querySelectorAll('.dock-group h2')].entries()){
+      const graphic=svg(h,'svg',{width:15,height:15,viewBox:'0 0 24 24','aria-hidden':true});
+      h.prepend(graphic);
+      icon(graphic,['box','code','book','bag'][index],'');
+    }
+    fitLabels();
+  }
+  function fitLabels(){
+    if (canvas.hidden) return;
+    const labels=[...canvas.querySelectorAll('text[data-available]')];
+    labels.forEach(t=>{t.removeAttribute('textLength');t.style.removeProperty('font-size')});
+    const sizes=labels.map(t=>[t.getComputedTextLength(),parseFloat(getComputedStyle(t).fontSize)]);
+    labels.forEach((t,i)=>{
+      const [length,size]=sizes[i],limit=Number(t.dataset.available);
+      if(length<=limit)return;
+      const fitted=Math.max(size-(t.closest('.edge-tag') ? .5 : 1.5),size*limit/length);
+      t.style.fontSize=fitted+'px';
+      if(length*fitted/size>limit){t.setAttribute('textLength',limit);t.setAttribute('lengthAdjust','spacingAndGlyphs')}
+    });
+  }
+  new MutationObserver(decorate).observe(canvas,{childList:true});
+  new MutationObserver(fitLabels).observe(canvas,{attributes:true,attributeFilter:['hidden']});
+  decorate();
+  document.fonts.ready.then(fitLabels);
+})();
+</script>
 </body>
 </html>
